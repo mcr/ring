@@ -19,7 +19,7 @@
 
 //! RSA.
 
-use crate::{arithmetic::bigint, bits, error, io::der};
+use crate::{arithmetic::bigint, bits, error, io::der, algo_numbers::IANACoSEAlgorithms};
 
 pub(crate) mod padding;
 
@@ -37,6 +37,7 @@ const PRIVATE_KEY_PUBLIC_MODULUS_MAX_BITS: bits::BitLength = bits::BitLength::fr
 #[derive(Debug)]
 pub struct RsaParameters {
     padding_alg: &'static dyn padding::Verification,
+    cose_alg:    IANACoSEAlgorithms,
     min_bits: bits::BitLength,
 }
 

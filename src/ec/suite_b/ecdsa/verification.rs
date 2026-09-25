@@ -22,12 +22,14 @@ use crate::{
     error,
     io::der,
     limb, sealed, signature,
+    algo_numbers::IANACoSEAlgorithms,
 };
 
 /// An ECDSA verification algorithm.
 pub struct EcdsaVerificationAlgorithm {
     ops: &'static PublicScalarOps,
     digest_alg: &'static digest::Algorithm,
+    cose_alg: IANACoSEAlgorithms,
     split_rs:
         for<'a> fn(
             ops: &'static ScalarOps,
@@ -50,6 +52,10 @@ enum AlgorithmID {
 derive_debug_via_id!(EcdsaVerificationAlgorithm);
 
 impl signature::VerificationAlgorithm for EcdsaVerificationAlgorithm {
+    fn cose_alg(&self) -> IANACoSEAlgorithms {
+        return self.cose_alg;
+    }
+
     fn verify_(
         &self,
         public_key: untrusted::Input,
@@ -199,6 +205,7 @@ pub static ECDSA_P256_SHA256_FIXED: EcdsaVerificationAlgorithm = EcdsaVerificati
     digest_alg: &digest::SHA256,
     split_rs: split_rs_fixed,
     id: AlgorithmID::ECDSA_P256_SHA256_FIXED,
+    cose_alg: IANACoSEAlgorithms::COSE_HEADER_algorithms_ESP256,
 };
 
 /// Verification of fixed-length (PKCS#11 style) ECDSA signatures using the
@@ -211,7 +218,10 @@ pub static ECDSA_P384_SHA384_FIXED: EcdsaVerificationAlgorithm = EcdsaVerificati
     digest_alg: &digest::SHA384,
     split_rs: split_rs_fixed,
     id: AlgorithmID::ECDSA_P384_SHA384_FIXED,
+    cose_alg: IANACoSEAlgorithms::COSE_HEADER_algorithms_ESP384,
 };
+
+// note RING does not define 521-bit ECDSA, or SHA512 use.
 
 /// Verification of ASN.1 DER-encoded ECDSA signatures using the P-256 curve
 /// and SHA-256.
@@ -223,6 +233,7 @@ pub static ECDSA_P256_SHA256_ASN1: EcdsaVerificationAlgorithm = EcdsaVerificatio
     digest_alg: &digest::SHA256,
     split_rs: split_rs_asn1,
     id: AlgorithmID::ECDSA_P256_SHA256_ASN1,
+    cose_alg: IANACoSEAlgorithms::COSE_HEADER_algorithms_NOTAPPLICABLE,
 };
 
 /// *Not recommended*. Verification of ASN.1 DER-encoded ECDSA signatures using
@@ -240,6 +251,7 @@ pub static ECDSA_P256_SHA384_ASN1: EcdsaVerificationAlgorithm = EcdsaVerificatio
     digest_alg: &digest::SHA384,
     split_rs: split_rs_asn1,
     id: AlgorithmID::ECDSA_P256_SHA384_ASN1,
+    cose_alg: IANACoSEAlgorithms::COSE_HEADER_algorithms_NOTAPPLICABLE,
 };
 
 /// *Not recommended*. Verification of ASN.1 DER-encoded ECDSA signatures using
@@ -257,6 +269,7 @@ pub static ECDSA_P384_SHA256_ASN1: EcdsaVerificationAlgorithm = EcdsaVerificatio
     digest_alg: &digest::SHA256,
     split_rs: split_rs_asn1,
     id: AlgorithmID::ECDSA_P384_SHA256_ASN1,
+    cose_alg: IANACoSEAlgorithms::COSE_HEADER_algorithms_NOTAPPLICABLE,
 };
 
 /// Verification of ASN.1 DER-encoded ECDSA signatures using the P-384 curve
@@ -269,6 +282,7 @@ pub static ECDSA_P384_SHA384_ASN1: EcdsaVerificationAlgorithm = EcdsaVerificatio
     digest_alg: &digest::SHA384,
     split_rs: split_rs_asn1,
     id: AlgorithmID::ECDSA_P384_SHA384_ASN1,
+    cose_alg: IANACoSEAlgorithms::COSE_HEADER_algorithms_NOTAPPLICABLE,
 };
 
 #[cfg(test)]

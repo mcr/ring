@@ -256,6 +256,7 @@
 //! ```
 
 use crate::{cpu, debug, ec, error, sealed};
+use crate::algo_numbers::IANACoSEAlgorithms;
 
 pub use crate::ec::{
     curve25519::ed25519::{
@@ -365,6 +366,17 @@ pub trait VerificationAlgorithm: core::fmt::Debug + Sync {
     ) -> Result<(), error::Unspecified> {
         self.verify_(public_key, msg, signature, sealed::Arg)
     }
+
+    // Most cryptographic ecosystems have some kind of in-protocol identifier for
+    // the signature algorithm.  On PKIX/CMS systems, this is usually an OID.
+    // For TLS, this will be given by RFC9846, Section 4.3.3 SignatureScheme.
+    // For COSE, this is given by RFC9053, and https://iana.org/assignments/cose#algorithms.
+    //
+    // Of these, the COSE algorithms were selected as being more complete, more descriptive,
+    // and without a TLS1.2/1.3 differences.  Protocol implementers can use this value as their
+    // primary index to locate the right VerificationAlgorithm.
+    //
+    fn cose_alg(&self) -> IANACoSEAlgorithms;
 }
 
 /// An unparsed, possibly malformed, public key for signature verification.

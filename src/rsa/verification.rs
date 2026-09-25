@@ -25,6 +25,7 @@ use crate::{
     cpu, digest,
     error::{self, InputTooLongError},
     sealed, signature,
+    algo_numbers::IANACoSEAlgorithms,
 };
 
 impl signature::VerificationAlgorithm for RsaParameters {
@@ -38,33 +39,44 @@ impl signature::VerificationAlgorithm for RsaParameters {
         let components = parse_public_key(public_key)?;
         verify(self, components, msg, signature, cpu::features())
     }
+
+    fn cose_alg(&self) -> IANACoSEAlgorithms {
+        return self.cose_alg;
+    }
 }
 
 macro_rules! rsa_params {
     ( $VERIFY_ALGORITHM:ident, $min_bits:expr, $PADDING_ALGORITHM:expr,
+      $COSE_ALGORITHM:expr,
       $doc_str:expr ) => {
         #[doc=$doc_str]
         ///
         /// Only available in `alloc` mode.
         pub static $VERIFY_ALGORITHM: RsaParameters = RsaParameters {
             padding_alg: $PADDING_ALGORITHM,
+            cose_alg: $COSE_ALGORITHM,
             min_bits: bits::BitLength::from_bits($min_bits),
         };
     };
 }
 
+
+// RFC8812 defines COSE RSASSA-PKCS1 with SHA1, but do not use this one.
 rsa_params!(
     RSA_PKCS1_1024_8192_SHA1_FOR_LEGACY_USE_ONLY,
     1024,
     &super::padding::RSA_PKCS1_SHA1_FOR_LEGACY_USE_ONLY,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_NOTAPPLICABLE,
     "Verification of signatures using RSA keys of 1024-8192 bits,
              PKCS#1.5 padding, and SHA-1.\n\nSee \"`RSA_PKCS1_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
 );
+// RFC8812 defines COSE RSASSA-PKCS1 with SHA1: RS1
 rsa_params!(
     RSA_PKCS1_2048_8192_SHA1_FOR_LEGACY_USE_ONLY,
     2048,
     &super::padding::RSA_PKCS1_SHA1_FOR_LEGACY_USE_ONLY,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_RS1,
     "Verification of signatures using RSA keys of 2048-8192 bits,
              PKCS#1.5 padding, and SHA-1.\n\nSee \"`RSA_PKCS1_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
@@ -73,14 +85,17 @@ rsa_params!(
     RSA_PKCS1_1024_8192_SHA256_FOR_LEGACY_USE_ONLY,
     1024,
     &super::padding::RSA_PKCS1_SHA256,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_NOTAPPLICABLE,
     "Verification of signatures using RSA keys of 1024-8192 bits,
              PKCS#1.5 padding, and SHA-256.\n\nSee \"`RSA_PKCS1_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
 );
+// many legacy PKCS1 follow
 rsa_params!(
     RSA_PKCS1_2048_8192_SHA256,
     2048,
     &super::padding::RSA_PKCS1_SHA256,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_RS256,
     "Verification of signatures using RSA keys of 2048-8192 bits,
              PKCS#1.5 padding, and SHA-256.\n\nSee \"`RSA_PKCS1_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
@@ -89,6 +104,7 @@ rsa_params!(
     RSA_PKCS1_2048_8192_SHA384,
     2048,
     &super::padding::RSA_PKCS1_SHA384,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_RS384,
     "Verification of signatures using RSA keys of 2048-8192 bits,
              PKCS#1.5 padding, and SHA-384.\n\nSee \"`RSA_PKCS1_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
@@ -97,6 +113,7 @@ rsa_params!(
     RSA_PKCS1_2048_8192_SHA512,
     2048,
     &super::padding::RSA_PKCS1_SHA512,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_RS512,
     "Verification of signatures using RSA keys of 2048-8192 bits,
              PKCS#1.5 padding, and SHA-512.\n\nSee \"`RSA_PKCS1_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
@@ -105,6 +122,7 @@ rsa_params!(
     RSA_PKCS1_1024_8192_SHA512_FOR_LEGACY_USE_ONLY,
     1024,
     &super::padding::RSA_PKCS1_SHA512,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_NOTAPPLICABLE,
     "Verification of signatures using RSA keys of 1024-8192 bits,
              PKCS#1.5 padding, and SHA-512.\n\nSee \"`RSA_PKCS1_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
@@ -113,31 +131,39 @@ rsa_params!(
     RSA_PKCS1_3072_8192_SHA384,
     3072,
     &super::padding::RSA_PKCS1_SHA384,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_RS384,
     "Verification of signatures using RSA keys of 3072-8192 bits,
              PKCS#1.5 padding, and SHA-384.\n\nSee \"`RSA_PKCS1_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
 );
 
+// RFC8230 defines COSE RSASSA-PSS and friends: PS256
 rsa_params!(
     RSA_PSS_2048_8192_SHA256,
     2048,
     &super::padding::RSA_PSS_SHA256,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_PS256,
     "Verification of signatures using RSA keys of 2048-8192 bits,
              PSS padding, and SHA-256.\n\nSee \"`RSA_PSS_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
 );
+
+// RFC8230 defines COSE RSASSA-PSS and friends: PS384
 rsa_params!(
     RSA_PSS_2048_8192_SHA384,
     2048,
     &super::padding::RSA_PSS_SHA384,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_PS384,
     "Verification of signatures using RSA keys of 2048-8192 bits,
              PSS padding, and SHA-384.\n\nSee \"`RSA_PSS_*` Details\" in
              `ring::signature`'s module-level documentation for more details."
 );
+// RFC8230 defines COSE RSASSA-PSS and friends: PS512
 rsa_params!(
     RSA_PSS_2048_8192_SHA512,
     2048,
     &super::padding::RSA_PSS_SHA512,
+    IANACoSEAlgorithms::COSE_HEADER_algorithms_PS512,
     "Verification of signatures using RSA keys of 2048-8192 bits,
              PSS padding, and SHA-512.\n\nSee \"`RSA_PSS_*` Details\" in
              `ring::signature`'s module-level documentation for more details."

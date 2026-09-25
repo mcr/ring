@@ -15,7 +15,7 @@
 //! EdDSA Signatures.
 
 use super::{super::ops::*, eddsa_digest};
-use crate::{bssl, cpu, error, sealed, signature};
+use crate::{bssl, cpu, error, sealed, signature, algo_numbers::IANACoSEAlgorithms};
 use core::mem::MaybeUninit;
 
 /// Parameters for EdDSA signing and verification.
@@ -35,6 +35,10 @@ impl core::fmt::Debug for EdDSAParameters {
 pub static ED25519: EdDSAParameters = EdDSAParameters {};
 
 impl signature::VerificationAlgorithm for EdDSAParameters {
+    fn cose_alg(&self) -> IANACoSEAlgorithms {
+        return IANACoSEAlgorithms::COSE_HEADER_algorithms_Ed25519;
+    }
+
     fn verify_(
         &self,
         public_key: untrusted::Input,

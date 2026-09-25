@@ -115,6 +115,8 @@ mod bssl;
 #[macro_use]
 mod polyfill;
 
+pub mod algo_numbers;
+
 pub mod aead;
 
 pub mod agreement;
