@@ -63,7 +63,7 @@ COSE_HEADER_algorithms_IV_GENERATION = 34,
 COSE_HEADER_algorithms_NOTAPPLICABLE = -65536,  // Unassigned
 }
 
-impl From<IANACoSEAlgorithms> for u32 {
+impl From<IANACoSEAlgorithms> for i64 {
     fn from(value: IANACoSEAlgorithms) -> Self {
         value.into()
     }

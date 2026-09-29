@@ -18,7 +18,7 @@
 
     cat <<EOF
 
-impl From<IANACoSEAlgorithms> for u32 {
+impl From<IANACoSEAlgorithms> for i64 {
     fn from(value: IANACoSEAlgorithms) -> Self {
         value.into()
     }
